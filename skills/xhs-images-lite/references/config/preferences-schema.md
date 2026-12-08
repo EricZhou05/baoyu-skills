@@ -1,6 +1,6 @@
 ---
 name: preferences-schema
-description: EXTEND.md YAML schema and watermark rules for xhs-images-lite
+description: EXTEND.md YAML schema and positive watermark rules for xhs-images-lite
 ---
 
 # Preferences Schema (Lite)
@@ -34,13 +34,13 @@ custom_styles:
 
 ## Watermark Integration
 
-When `watermark.enabled` is `true`, append one concise sentence inside the `<= 300`-char prompt:
+When `watermark.enabled` is `true`, append one concise positive line to the card prompt:
 
 ```text
-画面{position}附带极简半透明水印「{content}」，清晰但不抢眼。
+画面{position}附带轻透柔和的半透明水印「{content}」，清晰自然地融于边角。
 ```
 
-Recommended positions:
-- `bottom-right` (default)
-- `bottom-left` (when bottom-right holds a QR/note box)
-- `bottom-center` / `top-right`
+Recommended corner choices:
+- `bottom-right` — default corner for balanced series
+- `bottom-left` — ideal when bottom-right holds a callout or white placeholder box
+- `bottom-center` / `top-right` — clean alternative corners

@@ -1,12 +1,12 @@
 ---
 name: xhs-images-lite
-description: Streamlined Xiaohongshu / social media infographic card series generator (1-10 cards, 3:4). Preserves interactive planning, 13 visual styles, 3 palettes, 8 layouts, and image-1 anchor consistency while enforcing ultra-concise <=300-char prompts tailored for modern high-aesthetic image models. Use when user mentions "xhs-images-lite", "lite", "小红书图片", "小红书种草", "小绿书", "微信图文", "image cards", or "图片卡片".
-version: 1.0.0
+description: Xiaohongshu / social media infographic card series generator (1-10 cards, 3:4). Encourages rich upstream content analysis, hook design, interactive confirmation, and outline brainstorming across 13 styles, 3 palettes, and 8 layouts, then converges downstream into ~300-char purely positive prompts with image-1 anchor consistency. Use when user mentions "xhs-images-lite", "lite", "小红书图片", "小红书种草", "小绿书", "微信图文", "image cards", or "图片卡片".
+version: 1.1.0
 ---
 
 # Image Card Series Generator (Lite)
 
-Break down complex content into eye-catching 3:4 social media image card series with interactive planning, rich style presets, image-1 anchor consistency, and ultra-concise prompts (`<= 300` characters per card).
+Break down complex content into eye-catching 3:4 image card series following a **"diverge upstream, converge downstream"** workflow: brainstorm freely during analysis, user confirmation, and outlining, then distill each card prompt into ~300 characters of purely positive natural language before rendering.
 
 ## User Input Tools
 
@@ -23,47 +23,44 @@ Concrete `AskUserQuestion` references below are examples — substitute the loca
 When this skill needs to render an image, resolve the backend in this order:
 
 1. **Current-request override** — if the user names a specific backend in the current message, use it.
-2. **Saved preference** — if `EXTEND.md` sets `preferred_image_backend` to an available backend, use it (in this skill, `baoyu-image-gen` CLI is the recommended default).
+2. **Saved preference** — if `EXTEND.md` sets `preferred_image_backend` to an available backend, use it (`baoyu-image-gen` CLI is the recommended default).
 3. **Auto-select** (when preference is `auto`, unset, or unavailable):
-   - If `baoyu-image-gen` is installed/available in the workspace or runtime, prefer invoking `baoyu-image-gen` (`scripts/main.ts` or `batch.json`) for reliable aspect ratio, `--ref` anchor chaining, and batch scheduling.
-   - Otherwise, use any available runtime-native image tool (e.g., `GenerateImage`, `image_generate`), passing the saved prompt file content and explicit `3:4` aspect ratio.
+   - If `baoyu-image-gen` is installed in the workspace or runtime, prefer invoking `baoyu-image-gen` (`scripts/main.ts` or `batch.json`) for reliable `3:4` aspect ratio, `--ref` anchor chaining, and batch scheduling.
+   - Otherwise, use any available runtime-native raster image tool (e.g., `GenerateImage`, `image_generate`), passing the saved prompt file content and `3:4` aspect ratio.
    - If multiple non-native backends exist and no preference is set, ask the user once (batched with initial questions).
 4. **If none are available**, tell the user and ask how to proceed.
 
-**⛔ Hard Rendering Rules**:
-- Never substitute SVG, HTML, CSS, or Canvas code rendering for raster image generation.
-- Never repair rendered text by painting over a generated bitmap with ImageMagick, Pillow, Canvas, SVG, or OCR overlays. If text is wrong or unclear, refine the prompt (`<= 300` chars) and regenerate to a new file.
-- **Prompt file requirement (hard)**: write every image's full, final prompt to `prompts/NN-{type}-{slug}.md` BEFORE invoking any image backend.
+**Rendering & Prompt File Rules**:
+- Always render cards through a raster image backend so outputs are bitmap illustrations rather than code-drawn markup.
+- **Prompt file requirement (hard)**: write each image's full, final prompt to `prompts/NN-{type}-{slug}.md` BEFORE invoking any backend.
+- When text inside a generated card needs adjustment, refine the saved prompt file first and regenerate to a new output path so flawed and improved candidates stay comparable.
 
-## Prompt Red Lines (硬性红线)
+## Downstream Convergence Principles (下游收敛原则)
 
-Modern image generation models already excel at layout, typography hierarchy, and illustration aesthetics. Over-specifying micro-layout degrades quality. Every prompt file (`prompts/NN-*.md`) MUST obey:
+Keep full creative richness in `analysis.md`, Step 2 confirmation, and `outline.md`; apply convergence ONLY when generating `prompts/NN-*.md` in Step 3:
 
-1. **字数上限 `<= 300` 字（硬红线）**：
-   - 图 1（Anchor 封面）：建议 **150–250 字**。
-   - 图 2+（携带 `--ref` 的组图内页）：建议 **100–180 字**。
-   - 保存 `prompts/NN-*.md` 后必须自检字数，超过 **300 字** 必须重写精简后再出图。
-2. **严禁代码化微操**：严禁出现百分比布局/留白比例（如 `top 22%`、`whitespace 60-70%`）、像素描边（`1px`、`2px`）、具体几何构造拆解（如 `three semicircles`、`trapezoid`）。
-3. **严禁大段负向禁令**：严禁 `Remove ALL...`、`DO NOT...`、`NO gradients/shadows...` 等长清单；如需要为二维码等预留空白框，仅用一句简短正向描述（例如：“右下角小字上方留出一个干净纯白的小方框空白区域”）。
+1. **300 字左右精炼提示词**：图 1 封面建议 **200–300 字**，图 2+（携带 `--ref`）内页建议 **150–250 字**，保持 AI 原生直觉，聚焦核心文案与核心视觉意象。
+2. **纯正向视觉表达**：只描述希望画面呈现的画风、色调、主体与准确文案；所有留白或功能性空白占位（如右下角纯白小方框），直接正向描述目标形态本身。
+3. **尊重模型审美直觉**：用自然设计语言表达氛围与版式方向，将字号比例、对齐节奏与插画笔触交给生图模型自主发挥。
 
 ## Batch Generation Policy
 
-After all prompt files exist and pass the `<= 300`-char check:
+After all prompt files are saved under `prompts/`:
 
-1. **Anchor first**: generate **image 1** first WITHOUT `--ref` (unless the user explicitly supplied `--ref` for image 1).
-2. **Chain images 2+**: pass image 1's output PNG path as `--ref` to every subsequent card (`02`..`NN`). Do NOT stack extra user `--ref` files onto images 2+.
+1. **Anchor first**: generate **image 1** first as the series anchor (without `--ref`, or with user's `direct` `--ref` if provided).
+2. **Chain images 2+**: pass image 1's output PNG path as `--ref` to every subsequent card (`02`..`NN`). Keep images 2+ focused purely on image 1 as `--ref` so style signals stay unified.
 3. **Batch dispatch**:
    - Prefer backend native batch interface (e.g., `baoyu-image-gen` `batch.json` with `--jobs` = `generation_batch_size`, default `4`, clamped `1-8`).
    - Otherwise dispatch parallel tool calls up to `generation_batch_size`, or fall back to sequential execution.
-   - Retry failed items once from the same saved prompt file without regenerating successful cards.
+   - Retry failed items once from the same saved prompt file while preserving successful cards.
 
 ## Confirmation Policy
 
 Default behavior: **confirm before generation**.
 
 - Treat explicit skill invocation, a source file, matched signals/presets, and `EXTEND.md` defaults as **recommendation inputs only**.
-- Do **not** start Step 3 until the user completes Step 2.
-- Skip confirmation only when the user explicitly requests it (`--yes`、"直接生成"、"不用确认"、"跳过确认"、"按默认出图"). When skipped, state the chosen strategy, style, layout, palette, count, and backend before generating.
+- Start Step 3 only after the user completes Step 2.
+- Skip confirmation only when the current request explicitly requests it (`--yes`、"直接生成"、"不用确认"、"跳过确认"、"按默认出图"). When skipped, state the chosen strategy, style, layout, palette, count, and backend before generating.
 
 ## Language
 
@@ -74,7 +71,7 @@ Respond in the user's language across questions, progress, errors, and completio
 | Option | Description |
 |--------|-------------|
 | `--style <name>` | Visual style (13 styles in `references/styles-lite.md`) |
-| `--layout <name>` | Card layout (8 layouts: `sparse` / `balanced` / `dense` / `list` / `comparison` / `flow` / `mindmap` / `quadrant`) |
+| `--layout <name>` | Card layout (`sparse` / `balanced` / `dense` / `list` / `comparison` / `flow` / `mindmap` / `quadrant`) |
 | `--palette <name>` | Color override: `macaron` / `warm` / `neon` |
 | `--preset <name>` | Style + layout shorthand (see `references/styles-lite.md`) |
 | `--ref <files...>` | User reference image(s) applied to image 1 or extracted as style/palette traits |
@@ -83,27 +80,45 @@ Respond in the user's language across questions, progress, errors, and completio
 
 ## Style, Layout & Palette System
 
-Three independent knobs combine freely, with rich presets preserved in compact form in `references/styles-lite.md`:
-- **13 Visual Styles**: `editorial-poster`（新增推荐）+ 原版全部 12 种（`cute` / `fresh` / `warm` / `bold` / `minimal` / `retro` / `pop` / `notion` / `chalkboard` / `study-notes` / `screen-print` / `sketch-notes`）。
+Three independent knobs combine freely, documented in `references/styles-lite.md`:
+- **13 Visual Styles**: `editorial-poster`（新增推荐）+ 原版全部 12 种（`cute` / `fresh` / `warm` / `bold` / `minimal` / `retro` / `pop` / `notion` / `chalkboard` / `study-notes` / `screen-print` / `sketch-notes`），保留每套风格的视觉灵感元素用于上游脑暴。
 - **3 Optional Palettes**: `macaron` / `warm` / `neon`（覆盖默认色调，保留风格质感）。
 - **8 Card Layouts**: `sparse` / `balanced` / `dense` / `list` / `comparison` / `flow` / `mindmap` / `quadrant`（默认均采用 `3:4` 竖版比例）。
 
-Load `references/styles-lite.md` during Step 1–3 to pick the style cue, palette cue, layout phrase, and auto-selection preset.
+### Style × Layout Matrix
+
+Compatibility guide (`✓✓` highly recommended, `✓` works well, `△` use selectively):
+
+|              | sparse | balanced | dense | list | comparison | flow | mindmap | quadrant |
+|--------------|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| editorial-poster | ✓✓ | ✓✓ | ✓  | ✓✓ | ✓✓ | ✓  | ✓  | ✓  |
+| cute             | ✓✓ | ✓✓ | ✓  | ✓✓ | ✓  | ✓  | ✓  | ✓  |
+| fresh            | ✓✓ | ✓✓ | ✓  | ✓  | ✓  | ✓✓ | ✓  | ✓  |
+| warm             | ✓✓ | ✓✓ | ✓  | ✓  | ✓✓ | ✓  | ✓  | ✓  |
+| bold             | ✓✓ | ✓  | ✓  | ✓✓ | ✓✓ | ✓  | ✓  | ✓✓ |
+| minimal          | ✓✓ | ✓✓ | ✓✓ | ✓  | ✓  | ✓  | ✓  | ✓  |
+| retro            | ✓✓ | ✓✓ | ✓  | ✓✓ | ✓  | ✓  | ✓  | ✓  |
+| pop              | ✓✓ | ✓✓ | ✓  | ✓✓ | ✓✓ | ✓  | ✓  | ✓  |
+| notion           | ✓✓ | ✓✓ | ✓✓ | ✓✓ | ✓✓ | ✓✓ | ✓✓ | ✓✓ |
+| chalkboard       | ✓✓ | ✓✓ | ✓✓ | ✓✓ | ✓  | ✓✓ | ✓✓ | ✓  |
+| study-notes      | △  | ✓  | ✓✓ | ✓✓ | ✓  | ✓  | ✓✓ | ✓  |
+| screen-print     | ✓✓ | ✓✓ | △  | ✓  | ✓✓ | ✓  | △  | ✓✓ |
+| sketch-notes     | ✓  | ✓✓ | ✓✓ | ✓✓ | ✓  | ✓✓ | ✓✓ | ✓  |
 
 ## Outline Strategies
 
-| Strategy | Concept | Best For | Typical Structure |
-|----------|---------|----------|-------------------|
-| **A — Story-Driven** | 个人故事与情绪共鸣为主线 | 种草测评、经验分享、避坑复盘 | Hook → 痛点 → 发现 → 体验 → 总结 |
-| **B — Information-Dense** | 干货结论先行、高信息密度 | 政策解读、教程对比、清单合集 | 核心结论 → 对比/拆解卡 → 实操建议 → CTA |
-| **C — Visual-First** | 视觉冲击与氛围感优先、极简文案 | 高颜值好物、生活方式、观点海报 | 强视觉封面 → 场景/细节卡 → 金句/CTA |
+| Strategy | Concept | Best For | Structure |
+|----------|---------|----------|-----------|
+| **A — Story-Driven** | Personal experience as the thread, emotional resonance first | Reviews, personal shares, transformation | Hook → Problem → Discovery → Experience → Conclusion |
+| **B — Information-Dense** | Value-first, structured & high-clarity information delivery | Policy briefs, tutorials, comparisons, checklists | Core conclusion → Info/Comparison cards → Actionable guide → CTA |
+| **C — Visual-First** | Visual impact as core, minimal text | High-aesthetic posters, lifestyle, mood content | Hero image → Detail shots → Lifestyle scene → CTA |
 
 ## Reference Images
 
 User-supplied `--ref` images layer on top of the image-1 anchor chain:
-- Copy local ref files to `refs/NN-ref-{slug}.{ext}` and record them in prompt frontmatter if needed (note: frontmatter is metadata, keep prompt body itself `<= 300` chars).
-- **`direct`**: pass the ref file ONLY to image 1 so image 1 absorbs it and becomes the series anchor for images 2+.
-- **`style` / `palette`**: distill into 1 short descriptive phrase (`<= 20` chars) and append to image 1's prompt (images 2+ rely on `--ref <image-01.png>`).
+- Copy local ref files to `refs/NN-ref-{slug}.{ext}`.
+- **`direct`**: pass the ref file to image 1 only so image 1 becomes the series anchor for images 2+.
+- **`style` / `palette`**: distill into 1 concise positive trait phrase (`<= 20` chars) inside image 1's prompt.
 
 ## File Layout
 
@@ -119,16 +134,16 @@ image-cards/{topic-slug}/
 └── refs/                          # only if user --ref used
 ```
 
-**Slug**: 2–4 words, kebab-case (e.g., `pku-2027-talent`). On collision, append `-YYYYMMDD-HHMMSS`.
+**Slug**: 2–4 words, `kebab-case`. On collision, append `-YYYYMMDD-HHMMSS`.
 **Backup rule**: before overwriting any existing `source`, `outline`, `prompt`, or `png`, rename the old file to `<name>-backup-YYYYMMDD-HHMMSS.<ext>`.
 
 ## Workflow
 
 ```
 - [ ] Step 0: Load EXTEND.md (interactive setup if none exists)
-- [ ] Step 1: Analyze content → analysis.md
-- [ ] Step 2: Smart Confirm ⚠️ REQUIRED (Path A / B / C) → outline.md
-- [ ] Step 3: Write <=300-char prompts → Generate image 1 → Batch images 2+ with --ref
+- [ ] Step 1: Deep content & hook analysis → analysis.md (diverge)
+- [ ] Step 2: Smart Confirm ⚠️ REQUIRED (Path A / B / C) → outline.md (diverge)
+- [ ] Step 3: Distill ~300-char prompts → Generate image 1 → Batch images 2+ with --ref (converge)
 - [ ] Step 4: Completion report
 ```
 
@@ -141,16 +156,16 @@ Check these paths in order; first hit wins:
 3. `$HOME/.baoyu-skills/xhs-images-lite/EXTEND.md` (User home)
 4. Fallback read-only compatibility: `.baoyu-skills/baoyu-xhs-images/EXTEND.md` → `$HOME/.baoyu-skills/baoyu-xhs-images/EXTEND.md`
 
-- **Found** → read, parse, print a 1-line summary (backend / style / watermark / language), continue.
+- **Found** → read, parse, print a concise summary (`backend / style / layout / watermark / language`), continue.
 - **Not found + interactive** → run `references/config/first-time-setup.md` before analyzing content.
 - **Not found + `--yes`** → use built-in defaults (`baoyu-image-gen` if available, no watermark, auto style/layout, content language).
 
 ### Step 1: Analyze Content → `analysis.md`
 
-1. Save source material to `source-{slug}.{ext}` (apply backup rule if needed).
-2. Analyze content type, hook strength, audience, core selling points, save/share triggers, and swipe flow per `references/workflows/analysis-framework.md`.
-3. Determine recommended image count (`2-10`) and match the best strategy + style + layout + palette using `references/styles-lite.md`.
-4. Save to `analysis.md`.
+1. Save source material to `source-{slug}.{ext}` (backup rule applies).
+2. Run full engagement analysis per `references/workflows/analysis-framework.md`: content type, 5-dimension hook analysis & rating, audience profile, save/share/comment triggers, visual opportunity map, and swipe flow.
+3. Detect source language, pick recommended image count (`2–10`), and match strategy + style + layout + palette using `references/styles-lite.md`.
+4. Save everything to `analysis.md`.
 
 ### Step 2: Smart Confirm ⚠️ REQUIRED
 
@@ -161,6 +176,7 @@ Present a concise summary before asking:
   主题：[topic] | 类型：[content_type]
   卖点：[key points]
   受众：[audience]
+  Hook 建议：[hook idea]
 
 🎨 推荐方案（自动匹配）
   策略：[A/B/C] [name]（[reason]）
@@ -169,35 +185,51 @@ Present a concise summary before asking:
 ```
 
 Ask the entry confirmation per `references/confirmation.md`:
-- **Path A — Quick confirm**: generate `outline.md` using `references/workflows/outline-template.md` → Step 3.
+- **Path A — Quick confirm**: generate `outline.md` via `references/workflows/outline-template.md` → Step 3.
 - **Path B — Customize**: batch 5 quick questions (strategy/style, layout, palette, count, notes) → `outline.md` → Step 3.
-- **Path C — Detailed mode**: Step 2a (selling points, audience, tone) → Step 2b (generate 3 distinct variants `outline-strategy-{a,b,c}.md`) → Step 2c (select/merge outline, style keywords, tone/count) → save `outline.md` → Step 3.
+- **Path C — Detailed mode**: Step 2a (selling points, audience, tone, context) → Step 2b (generate 3 divergent variants `outline-strategy-{a,b,c}.md` with `style_reason` and `visual_mood`) → Step 2c (select/merge outline, style mood, color tone/count) → save `outline.md` → Step 3.
 
-### Step 3: Write Prompts & Generate Images
+### Step 3: Distill Prompts (~300 chars) & Generate Images
 
-1. Assemble every card's prompt strictly following the two minimal templates in `references/workflows/prompt-assembly.md` and save to `prompts/NN-{type}-{slug}.md`.
-2. **Hard self-check**: verify EVERY saved prompt file is **`<= 300` characters** and contains zero percentage/pixel micro-specs and zero `DO NOT / Remove ALL` lists. Rewrite any offending file before calling the image backend.
-3. If watermark is enabled in `EXTEND.md`, include the 1-line watermark instruction from `references/workflows/prompt-assembly.md` (still within `<= 300` chars).
-4. Generate **image 1** first WITHOUT `--ref` (or with user's `direct` `--ref`).
-5. Build `batch.json` (or parallel tasks) for **images 2+** with `--ref <path-to-01-cover.png>` and execute in batches per `## Batch Generation Policy`.
+1. Translate `outline.md` into concise, purely positive prompts (~300 chars) via `references/workflows/prompt-assembly.md` and save to `prompts/NN-{type}-{slug}.md`.
+2. If watermark is enabled in `EXTEND.md`, include the positive watermark sentence from `references/config/preferences-schema.md`.
+3. Generate **image 1** first (establishing the visual anchor).
+4. Dispatch **images 2+** with `--ref <path-to-01-cover.png>` in batches per `## Batch Generation Policy`.
 
 ### Step 4: Completion Report
 
-Summarize generated directory, chosen mode/strategy/style/palette, `analysis.md`, `outline.md`, and status of `01`..`NN` images.
+Summarize topic, mode, strategy, style, palette, output directory, `analysis.md`, `outline.md` (plus `outline-strategy-a/b/c.md` if Path C), and status of `01`..`NN` cards.
+
+## Content Breakdown Principles
+
+| Position | Purpose | Typical Layout |
+|----------|---------|----------------|
+| Cover (image 1) | Hook + visual impact | `sparse` |
+| Content (middle) | Core value per image | `balanced` / `dense` / `list` / `comparison` / `flow` |
+| Ending (last) | CTA / summary | `sparse` or `balanced` |
 
 ## Image Modification
 
-- **Edit**: modify `prompts/NN-{type}-{slug}.md` **first** (keeping `<= 300` chars and positive wording), backup/keep flawed output for comparison if fixing text, then regenerate (`02+` still carry `--ref <image-01.png>`).
-- **Add / Delete**: update `outline.md` and renumber subsequent prompts/images cleanly.
+| Action | How |
+|--------|-----|
+| Edit | Update `prompts/NN-{type}-{slug}.md` first (~300 chars, purely positive), then regenerate (`02+` keep `--ref` to image 1) |
+| Add | Specify position, create prompt, generate, renumber subsequent files `NN+1`, update outline |
+| Delete | Update outline, renumber subsequent `NN-1`, and provide manual removal instructions if needed |
 
 ## References
 
 | File | Content |
 |------|---------|
-| `references/styles-lite.md` | 13 visual styles, 3 palettes, 8 layouts, presets & auto-selection |
-| `references/confirmation.md` | Step 2 Smart Confirm (Path A/B/C) question templates |
-| `references/workflows/analysis-framework.md` | Content analysis & swipe flow framework |
-| `references/workflows/outline-template.md` | Series outline template (`<= 30`-char visual concept) |
-| `references/workflows/prompt-assembly.md` | Cover & Series minimal prompt templates + 3 hard bans |
-| `references/config/first-time-setup.md` | First-time `EXTEND.md` interactive setup |
-| `references/config/preferences-schema.md` | `EXTEND.md` schema & watermark settings |
+| `references/styles-lite.md` | 13 visual styles with inspiration elements, 3 palettes, 8 layouts, presets & auto-selection |
+| `references/confirmation.md` | Verbatim Step 2 Smart Confirm (Path A/B/C) options & Path C variant frontmatter |
+| `references/workflows/analysis-framework.md` | Full XHS hook, audience, engagement & visual-opportunity analysis framework |
+| `references/workflows/outline-template.md` | Rich outline template with swipe hooks & strategy differentiation |
+| `references/workflows/prompt-assembly.md` | Downstream ~300-char purely positive prompt convergence templates |
+| `references/config/first-time-setup.md` | First-time `EXTEND.md` setup flow |
+| `references/config/preferences-schema.md` | `EXTEND.md` schema & positive watermark integration |
+
+## Changing Preferences
+
+1. **Edit directly** — modify `EXTEND.md` per `references/config/preferences-schema.md`.
+2. **Reconfigure interactively** — ask `"reconfigure xhs-images-lite preferences"` / `"重新配置"`.
+3. **Common edits**: `preferred_image_backend`, `generation_batch_size`, `preferred_style`, `preferred_layout`, `language`, `watermark`.

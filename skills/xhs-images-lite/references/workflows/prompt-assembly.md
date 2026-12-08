@@ -1,24 +1,22 @@
-# Prompt Assembly Guide (Lite)
+# Prompt Assembly Guide (Downstream Convergence)
 
-Minimal, high-aesthetic prompt assembly for modern image generation models (`3:4` Xiaohongshu card series).
+After rich brainstorming in `analysis.md` and `outline.md`, this final step converges each card into a concise, high-signal natural-language prompt (~300 characters) tailored for modern image generation models (`3:4` Xiaohongshu card series).
 
-## Three Hard Rules (Must Verify Before Saving)
+## Positive Convergence Principles
 
-1. **Hard Character Limit `<= 300` chars**:
-   - **Image 1 (Cover / Anchor)**: target **150–250 chars**.
-   - **Image 2+ (Series with `--ref`)**: target **100–180 chars**.
-   - Count characters after writing `prompts/NN-{type}-{slug}.md`. If `> 300`, trim and rewrite before generation.
-2. **NO Code-Style Micro-Layout**:
-   - Forbidden: percentage coordinates/whitespace (`top 22%`, `whitespace 60-70%`), pixel borders (`1px`, `2px`), geometric decompositions (`semicircles`, `trapezoid`).
-3. **NO Long Negative Lists**:
-   - Forbidden: `Remove ALL...`, `DO NOT...`, `NO gradients/shadows...`.
-   - Never mention unwanted artifacts (like `QR dots` or `noise`). Describe empty placeholders purely positively (e.g., `右下角小字上方留出一个干净纯白的小方框空白区域`).
+1. **精炼收敛（300 字左右）**：
+   - 将大纲里的视觉构思提纯为 **300 字左右** 的自然语言提示词（图 1 封面约 200–300 字；图 2+ 携带 `--ref` 的内页约 150–250 字），让核心文案与画面意象站在聚光灯下。
+2. **纯正向视觉描述**：
+   - 只描述画面中**希望呈现**的风格氛围、主次色调、核心意象与准确文案。
+   - 若需要预留功能性空白区，直接正向描述目标形态本身（例如：`右下角小字上方留出一个干净纯白的小方框空白区域`）。
+3. **信任生图模型的审美直觉**：
+   - 保持自然的设计感描述，把字号层级、元素对齐、边框质感与插画笔触交给现代生图模型自主发挥，呈现舒朗透气的杂志呼吸感。
 
 ---
 
-## Template 1: Image 1 (Cover / Anchor, NO `--ref` or User Anchor `--ref`)
+## Template 1: Image 1 (Cover / Anchor, Standalone or User `--ref`)
 
-Target length: **150–250 chars** (max 300).
+Target length: **around 200–300 chars**.
 
 ```markdown
 小红书竖版{封面/信息海报}（3:4），{语言}，{1句风格短语，取自 styles-lite.md}。
@@ -31,14 +29,14 @@ Target length: **150–250 chars** (max 300).
 - {核心短标签或要点（不超过 3 条）}
 - {底部提示/引导语（可选）}
 
-画面构图：{1-2 句说明核心视觉主体与画面意象；如有留白框需求用简短正向描述}，整体呼吸感强、重点突出。
+画面构图：{1-2 句说明核心视觉主体与画面意象；如有留白需求直接描述空白方框形态}，整体呼吸感强、重点突出。
 ```
 
 ---
 
 ## Template 2: Image 2+ (Series Pages, WITH `--ref <image-01.png>`)
 
-Target length: **100–180 chars** (max 300). Let `--ref` carry style, typography, and palette consistency — do NOT repeat full style specs or hex rules.
+Target length: **around 150–250 chars**. Rely on `--ref` to carry style, typography, and color consistency across the series.
 
 ```markdown
 小红书竖版组图内页（3:4），{语言}，严格延续参考图的画风、配色与字体气质。
@@ -52,25 +50,24 @@ Target length: **100–180 chars** (max 300). Let `--ref` carry style, typograph
   - {精简短句 3-5}
 - {底部固定引导语（如有）}
 
-画面点缀：{1 句轻量视觉点缀说明，保持版面透气留白，避免文字堆砌}。
+画面点缀：{1 句轻量视觉点缀说明，版面疏朗透气、文字精炼留白}。
 ```
 
 ---
 
-## Optional Add-Ons (Counted Inside the 300-Char Limit)
+## Optional Add-Ons
 
 - **Watermark** (only if `EXTEND.md` enables it):
-  Append one short line: `画面{position}附带极简半透明水印「{content}」，清晰但不抢眼。`
+  `画面{position}附带轻透柔和的半透明水印「{content}」，清晰自然地融于边角。`
 - **User `--ref` in `style` or `palette` mode**:
-  Append one concise trait phrase (`<= 20` chars) to Image 1's `整体视觉` line.
+  Distill into 1 concise visual trait phrase (`<= 20` chars) inside Image 1's `整体视觉` line.
 
 ---
 
-## Pre-Generation Self-Check
+## Quick Convergence Check
 
-Before calling `baoyu-image-gen` (or other image tool), confirm every `prompts/NN-*.md`:
-- [ ] Total character count `<= 300`?
-- [ ] Exact user copy & key facts preserved with zero typos?
-- [ ] Zero percentage/px layout constraints?
-- [ ] Zero `DO NOT / Remove ALL` negative lists?
-- [ ] Image 2+ does NOT repeat bulky style/palette specs already anchored by `--ref`?
+Before invoking `baoyu-image-gen` (or other image backend), check each saved `prompts/NN-*.md`:
+- [ ] 字数凝练在 **300 字左右**，重点突出？
+- [ ] 核心文案与关键数据准确无误？
+- [ ] 全文均为直观正向的视觉描述？
+- [ ] 图 2+ 保持轻量化，充分依托 `--ref` 延续图 1 气质？
