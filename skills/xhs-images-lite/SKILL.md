@@ -1,7 +1,7 @@
 ---
 name: xhs-images-lite
-description: Xiaohongshu / social media infographic card series generator (1-10 cards, 3:4). Encourages rich upstream content analysis, hook design, interactive confirmation, and outline brainstorming across 13 styles, 3 palettes, and 8 layouts, then converges downstream into ~300-char purely positive prompts with image-1 anchor consistency. Use when user mentions "xhs-images-lite", "lite", "小红书图片", "小红书种草", "小绿书", "微信图文", "image cards", or "图片卡片".
-version: 1.1.0
+description: Xiaohongshu / social media infographic card series generator (1-10 cards, 3:4). Encourages rich upstream content analysis, hook design, interactive confirmation, and outline brainstorming across 13 styles, 3 palettes, and 8 layouts, then converges downstream into ~300-char purely positive prompts with image-1 anchor consistency. Natively fetches WeChat article links as source material. Use when user mentions "xhs-images-lite", "lite", "小红书图片", "小红书种草", "小绿书", "微信图文", "image cards", "图片卡片", or pastes an mp.weixin.qq.com article link.
+version: 1.2.0
 ---
 
 # Image Card Series Generator (Lite)
@@ -132,6 +132,7 @@ User-supplied `--ref` images layer on top of the image-1 anchor chain:
 ```
 image-cards/{topic-slug}/
 ├── source-{slug}.{ext}
+├── source-wechat-images/          # 微信链接抓取时：正文配图，作视觉参考
 ├── analysis.md
 ├── outline-strategy-{a,b,c}.md    # Path C only
 ├── outline.md
@@ -148,6 +149,7 @@ image-cards/{topic-slug}/
 
 ```
 - [ ] Step 0: Load EXTEND.md (interactive setup if none exists)
+- [ ] Step 1.0: Source acquisition ⛔ when input is a WeChat article link
 - [ ] Step 1: Deep content & hook analysis → analysis.md (diverge)
 - [ ] Step 2: Smart Confirm ⚠️ REQUIRED (Path A / B / C) → outline.md (diverge)
 - [ ] Step 3: Distill ~300-char prompts → Generate image 1 → Batch images 2+ with --ref (converge)
@@ -166,6 +168,29 @@ Check these paths in order; first hit wins:
 - **Found** → read, parse, print a concise summary (`backend / style / layout / watermark / language`), continue.
 - **Not found + interactive** → run `references/config/first-time-setup.md` before analyzing content.
 - **Not found + `--yes`** → use built-in defaults (`baoyu-image-gen` if available, no watermark, auto style/layout, content language).
+
+### Step 1.0: Source Acquisition（微信文章链接）⛔
+
+当输入包含 `mp.weixin.qq.com` 链接（`/s/...` 短链或带 `__biz` 参数的长链）时，**先抓取正文与图片，再进入 Step 1**。
+
+1. 解析抓取脚本路径（按序探测，第一个存在的即 `${WECHAT_MAIN}`）：
+   - `.agents/skills/wechat-article-scraping/scripts/main.ts`
+   - `skills/wechat-article-scraping/scripts/main.ts`
+   - `$HOME/.baoyu-skills/wechat-article-scraping/scripts/main.ts`
+2. 解析 `${BUN_X}`：`bun` → 否则 `npx -y bun`。
+3. 运行（`topic-slug` 与本次任务目录一致）：
+
+```bash
+${BUN_X} ${WECHAT_MAIN} "<url>" --source-dir image-cards/<topic-slug> --name wechat --images
+```
+
+4. 读取 stdout 的一行 JSON 摘要：`markdownPath` 即 `source-wechat.md`；`images[].localPath` 为正文配图，**必须作为 Step 1 的视觉参考输入**（构图、配色、实拍素材、信息图样式）。抓取失败时按 `results[].error` 原样转达。
+
+**硬规则**：
+
+- 微信链接一律走上述命令，**不得自行编写网页解析或爬取代码**（Python / BeautifulSoup / Playwright / 临时 Node 脚本均不允许）。
+- 脚本探测失败时，请用户直接粘贴正文与图片，再进入 Step 1，并说明本次未抓取。
+- 风控验证页（「环境异常」）、链接失效、文章已删除都会被脚本明确识别；如实转述，不要说成成功。
 
 ### Step 1: Analyze Content → `analysis.md`
 
