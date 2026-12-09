@@ -141,9 +141,8 @@ image-cards/{topic-slug}/
 └── refs/                          # only if user --ref used
 ```
 
-**Slug**: 2–4 words, `kebab-case`. On collision, append `-YYYYMMDD-HHMMSS`.
+**Slug & Task Isolation**: `topic-slug` 为 2–4 个英文词的 `kebab-case`；每次新请求均视为独立任务，新建专属目录 `image-cards/{topic-slug}/`（若同名目录已存在则直接追加 `-YYYYMMDD-HHMMSS` 新建目录），仅基于本次输入完成分析与出图。
 **Backup rule**: before overwriting any existing `source`, `outline`, `prompt`, or `png`, rename the old file to `<name>-backup-YYYYMMDD-HHMMSS.<ext>`.
-**Target scope**: work directly within the target `image-cards/{topic-slug}/` directory.
 
 ## Workflow
 
