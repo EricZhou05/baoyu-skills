@@ -2,6 +2,11 @@
 
 English | [中文](./CHANGELOG.zh.md)
 
+## 2.6.1 - 2026-12-09
+
+### Refactors
+- `xhs-images-lite`: rewrite the task-directory rule so each request gets `image-cards/{topic-slug}-YYYYMMDD-HHMMSS/` straight from slug plus timestamp, with no existence check to resolve. Replaces the collision-check and backup clauses that nudged the model into listing `image-cards/` and reading another run's `analysis.md` / `outline.md` / prompts / PNGs before it ever started analysing, which could consume the context before any card was rendered. The new wording describes only where this run's material comes from, so a fresh run never depends on prior output directories
+
 ## 2.6.0 - 2026-12-09
 
 ### Features

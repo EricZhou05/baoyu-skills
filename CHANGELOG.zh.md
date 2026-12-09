@@ -2,6 +2,11 @@
 
 [English](./CHANGELOG.md) | 中文
 
+## 2.6.1 - 2026-12-09
+
+### 重构
+- `xhs-images-lite`：任务目录规则改为由 `topic-slug` 直接拼接时间戳得到 `image-cards/{topic-slug}-YYYYMMDD-HHMMSS/`，不再需要判断是否同名。移除原先的重名检查与备份条款——它们会诱导模型先列举 `image-cards/`、读取上一次任务的 `analysis.md` / `outline.md` / 提示词 / PNG，在真正开始分析前就耗掉上下文，最终发不出图。新表述只说明本次素材从哪来，因此每次运行都不依赖既有的产出目录
+
 ## 2.6.0 - 2026-12-09
 
 ### 新功能

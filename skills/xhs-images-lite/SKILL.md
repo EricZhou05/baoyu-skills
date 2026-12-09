@@ -1,7 +1,7 @@
 ---
 name: xhs-images-lite
 description: Xiaohongshu / social media infographic card series generator (1-10 cards, 3:4). Encourages rich upstream content analysis, hook design, interactive confirmation, and outline brainstorming across 13 styles, 3 palettes, and 8 layouts, then converges downstream into ~300-char purely positive prompts with image-1 anchor consistency. Natively fetches WeChat article links as source material. Use when user mentions "xhs-images-lite", "lite", "小红书图片", "小红书种草", "小绿书", "微信图文", "image cards", "图片卡片", or pastes an mp.weixin.qq.com article link.
-version: 1.2.0
+version: 1.2.1
 ---
 
 # Image Card Series Generator (Lite)
@@ -130,7 +130,7 @@ User-supplied `--ref` images layer on top of the image-1 anchor chain:
 ## File Layout
 
 ```
-image-cards/{topic-slug}/
+image-cards/{topic-slug}-YYYYMMDD-HHMMSS/
 ├── source-{slug}.{ext}
 ├── source-wechat-images/          # 微信链接抓取时：正文配图，作视觉参考
 ├── analysis.md
@@ -142,8 +142,11 @@ image-cards/{topic-slug}/
 └── refs/                          # only if user --ref used
 ```
 
-**Slug & Task Isolation**: `topic-slug` 为 2–4 个英文词的 `kebab-case`；每次新请求均视为独立任务，新建专属目录 `image-cards/{topic-slug}/`（若同名目录已存在则直接追加 `-YYYYMMDD-HHMMSS` 新建目录），仅基于本次输入完成分析与出图。
-**Backup rule**: before overwriting any existing `source`, `outline`, `prompt`, or `png`, rename the old file to `<name>-backup-YYYYMMDD-HHMMSS.<ext>`.
+**单次任务目录**：`topic-slug` 取 2–4 个英文词的 `kebab-case`，目录名在 slug 后直接拼接当前时间戳，一次请求对应一个 `image-cards/{topic-slug}-YYYYMMDD-HHMMSS/`。时间戳让目录名天然唯一，创建方式就是 `mkdir -p` 到该路径，命名即可开工。
+
+**本次素材来源**：分析、大纲、提示词与成图全部由本次请求的正文推导；输入是微信链接时，本次抓取到的 `source-wechat.md` 与正文配图即为全部视觉参考。所有产出写入本次目录，文件结构按上方 File Layout 展开。
+
+**同系列调整**：成图需要修改时，把新版本写到新文件名下，让不同候选并列可比。用户在本次消息中指定了要沿用的系列目录时，以该目录作为本次工作目录。
 
 ## Workflow
 
@@ -178,10 +181,10 @@ Check these paths in order; first hit wins:
    - `skills/wechat-article-scraping/scripts/main.ts`
    - `$HOME/.baoyu-skills/wechat-article-scraping/scripts/main.ts`
 2. 解析 `${BUN_X}`：`bun` → 否则 `npx -y bun`。
-3. 运行（`topic-slug` 与本次任务目录一致）：
+3. 运行（`<task-dir>` 为本次新建的 `image-cards/{topic-slug}-YYYYMMDD-HHMMSS`，须与本任务目录完全一致）：
 
 ```bash
-${BUN_X} ${WECHAT_MAIN} "<url>" --source-dir image-cards/<topic-slug> --name wechat --images
+${BUN_X} ${WECHAT_MAIN} "<url>" --source-dir image-cards/<topic-slug>-YYYYMMDD-HHMMSS --name wechat --images
 ```
 
 4. 读取 stdout 的一行 JSON 摘要：`markdownPath` 即 `source-wechat.md`；`images[].localPath` 为正文配图，**必须作为 Step 1 的视觉参考输入**（构图、配色、实拍素材、信息图样式）。抓取失败时按 `results[].error` 原样转达。
@@ -194,7 +197,7 @@ ${BUN_X} ${WECHAT_MAIN} "<url>" --source-dir image-cards/<topic-slug> --name wec
 
 ### Step 1: Analyze Content → `analysis.md`
 
-1. Save source material to `source-{slug}.{ext}` (backup rule applies).
+1. Save source material to `source-{slug}.{ext}` inside the task directory.
 2. Run full engagement analysis per `references/workflows/analysis-framework.md`: content type, 5-dimension hook analysis & rating, audience profile, save/share/comment triggers, visual opportunity map, and swipe flow.
 3. Detect source language, pick recommended image count (`2–10`), and match strategy + style + layout + palette using `references/styles-lite.md`.
 4. Save everything to `analysis.md`.
