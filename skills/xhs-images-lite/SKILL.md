@@ -31,6 +31,11 @@ When this skill needs to render an image, resolve the backend in this order:
    - If multiple other non-native backends exist and none of the above resolved, ask the user once (batched with initial questions).
 4. **If none are available**, tell the user and ask how to proceed.
 
+**`baoyu-image-gen` Fast Path**:
+- Runtime & script: resolve `BUN_X` (`command -v bun || [ -x "$HOME/.bun/bin/bun" ]`, else `npx -y bun`) and `main.ts` under `.agents/skills/baoyu-image-gen/scripts/main.ts`, `skills/baoyu-image-gen/scripts/main.ts`, or `$HOME/.baoyu-skills/baoyu-image-gen/scripts/main.ts` (`main.ts` loads `EXTEND.md` and `.env` automatically).
+- Cover anchor: `${BUN_X} <main.ts> --promptfiles <prompts/01-...md> --image <01-...png> --ar 3:4`
+- Batch (`batch.json`): `{"jobs":4,"tasks":[{"id":"02-...","promptFiles":["prompts/02-...md"],"image":"02-...png","ref":["01-...png"],"ar":"3:4"}]}`, then `${BUN_X} <main.ts> --batchfile <batch.json> --jobs 4`.
+
 **Rendering & Prompt File Rules**:
 - Always render cards through a raster image backend so outputs are bitmap illustrations rather than code-drawn markup.
 - **Prompt file requirement (hard)**: write each image's full, final prompt to `prompts/NN-{type}-{slug}.md` BEFORE invoking any backend.
@@ -54,6 +59,7 @@ After all prompt files are saved under `prompts/`:
    - Prefer backend native batch interface (e.g., `baoyu-image-gen` `batch.json` with `--jobs` = `generation_batch_size`, default `4`, clamped `1-8`).
    - Otherwise dispatch parallel tool calls up to `generation_batch_size`, or fall back to sequential execution.
    - Retry failed items once from the same saved prompt file while preserving successful cards.
+4. **Visual check**: once the backend writes the PNGs, inspect them directly with the image viewer for layout and text accuracy.
 
 ## Confirmation Policy
 
@@ -137,6 +143,7 @@ image-cards/{topic-slug}/
 
 **Slug**: 2–4 words, `kebab-case`. On collision, append `-YYYYMMDD-HHMMSS`.
 **Backup rule**: before overwriting any existing `source`, `outline`, `prompt`, or `png`, rename the old file to `<name>-backup-YYYYMMDD-HHMMSS.<ext>`.
+**Target scope**: work directly within the target `image-cards/{topic-slug}/` directory.
 
 ## Workflow
 
