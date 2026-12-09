@@ -23,11 +23,12 @@ Concrete `AskUserQuestion` references below are examples — substitute the loca
 When this skill needs to render an image, resolve the backend in this order:
 
 1. **Current-request override** — if the user names a specific backend in the current message, use it.
-2. **Saved preference** — if `EXTEND.md` sets `preferred_image_backend` to an available backend, use it (`baoyu-image-gen` CLI is the recommended default).
-3. **Auto-select** (when preference is `auto`, unset, or unavailable):
-   - If `baoyu-image-gen` is installed in the workspace or runtime, prefer invoking `baoyu-image-gen` (`scripts/main.ts` or `batch.json`) for reliable `3:4` aspect ratio, `--ref` anchor chaining, and batch scheduling.
-   - Otherwise, use any available runtime-native raster image tool (e.g., `GenerateImage`, `image_generate`), passing the saved prompt file content and `3:4` aspect ratio.
-   - If multiple non-native backends exist and no preference is set, ask the user once (batched with initial questions).
+2. **Saved preference** — if `EXTEND.md` sets `preferred_image_backend` to an available backend (other than `auto`), use it (`baoyu-image-gen` CLI is the recommended default).
+3. **Auto-select** (when preference is `auto`, unset, or the pinned backend is unavailable):
+   - **1st — `baoyu-image-gen` CLI**: if `baoyu-image-gen` is installed in the workspace or runtime and has usable API credentials (`.baoyu-skills/.env` or env vars), invoke `baoyu-image-gen` (`scripts/main.ts` or `batch.json`) first for reliable `3:4` aspect ratio, `--ref` anchor chaining, and batch scheduling.
+   - **2nd — Codex image (`imagegen` / `codex-cli`)**: if `baoyu-image-gen` is unavailable or lacks API credentials, fall back to Codex image generation: in a Codex runtime with the native `imagegen` skill, invoke `imagegen` (passing the saved prompt file content, output path, and `3:4` aspect ratio); otherwise, if `codex` CLI is on `PATH` with an active `codex login`, route through `baoyu-image-gen --provider codex-cli` (or the runtime's bundled `codex-imagegen` wrapper).
+   - **3rd — Other runtime-native tools**: otherwise, use any available runtime-native raster image tool (e.g., `GenerateImage`, `image_generate`), passing the saved prompt file content and `3:4` aspect ratio.
+   - If multiple other non-native backends exist and none of the above resolved, ask the user once (batched with initial questions).
 4. **If none are available**, tell the user and ask how to proceed.
 
 **Rendering & Prompt File Rules**:
