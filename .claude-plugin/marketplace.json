@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "Skills shared by Baoyu for improving daily work efficiency",
-    "version": "2.5.2"
+    "version": "2.6.0"
   },
   "plugins": [
     {
@@ -37,6 +37,7 @@
         "./skills/baoyu-wechat-summary",
         "./skills/baoyu-xhs-images",
         "./skills/baoyu-youtube-transcript",
+        "./skills/wechat-article-scraping",
         "./skills/xhs-images-lite"
       ]
     }

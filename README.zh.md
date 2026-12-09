@@ -981,6 +981,34 @@ AI 驱动的生成后端。
 | `--list` | 列出可用字幕 | |
 | `--refresh` | 强制重新获取，忽略缓存 | |
 
+#### wechat-article-scraping
+
+抓取微信公众号文章（`mp.weixin.qq.com`）并转换为 Markdown / 纯文本 / JSON，可选把正文图片下载到本地。单文件、零运行时依赖、不需要浏览器——正文是服务端渲染的，一次 HTTP 请求即可。
+
+```bash
+# 直接打印到终端
+/wechat-article-scraping "https://mp.weixin.qq.com/s/xxxx" --stdout
+
+# 归档到目录（按标题自动建子目录）
+/wechat-article-scraping "https://mp.weixin.qq.com/s/xxxx" -o ./articles --format all --images
+
+# 给下游技能喂素材：source-wechat.md + source-wechat-images/
+/wechat-article-scraping "https://mp.weixin.qq.com/s/xxxx" --source-dir image-cards/my-topic --name wechat --images
+```
+
+移植自 [2217173240/wechat-article-scraping-skill](https://github.com/2217173240/wechat-article-scraping-skill)（MIT）。
+
+**选项**：
+| 选项 | 说明 | 默认 |
+|------|------|------|
+| `<url...>` | 一个或多个文章链接 | 必填 |
+| `-o, --outdir <dir>` | 输出根目录，按标题建子目录 | `./articles` |
+| `-f, --format <fmt>` | `md`、`txt`、`json`、`all` | `md` |
+| `--images` | 下载正文图片并改为本地引用 | 关闭 |
+| `--source-dir <dir>` | 平铺输出为 `source-<name>.*` | |
+| `--name <slug>` | `--source-dir` 模式下的文件名 | `wechat` |
+| `--stdout` | 打印正文而非 JSON 摘要 | 关闭 |
+
 #### baoyu-url-to-markdown
 
 通过 Chrome CDP 抓取任意 URL 并转换为 Markdown。同时保存渲染后的 HTML 快照，Defuddle 失败时自动回退到旧版提取器。

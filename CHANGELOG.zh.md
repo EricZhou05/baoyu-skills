@@ -2,6 +2,12 @@
 
 [English](./CHANGELOG.md) | 中文
 
+## 2.6.0 - 2026-12-09
+
+### 新功能
+- `wechat-article-scraping`（新增）：抓取 `mp.weixin.qq.com` 文章并转换为 Markdown / 纯文本 / JSON，可同时下载正文图片。移植自 [2217173240/wechat-article-scraping-skill](https://github.com/2217173240/wechat-article-scraping-skill)（MIT）——单文件、零运行时依赖、无需浏览器，一次 HTTP 请求即可。新增 `--source-dir` / `--name` 平铺输出（`source-<name>.md` + `source-<name>-images/`）、stdout 一行 JSON 摘要（便于 agent 稳定解析）以及离线单元测试
+- `xhs-images-lite`：原生读取微信公众号链接。新增 Step 1.0，按序探测 `wechat-article-scraping` 脚本并一条命令抓取正文与图片到 `source-wechat.md` / `source-wechat-images/`，文章配图直接进入视觉参考分析。对微信链接自行编写解析/爬取代码（含 Python）现被明确禁止
+
 ## 2.5.2 - 2026-06-18
 
 ### 修复

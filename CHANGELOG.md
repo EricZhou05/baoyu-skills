@@ -2,6 +2,12 @@
 
 English | [中文](./CHANGELOG.zh.md)
 
+## 2.6.0 - 2026-12-09
+
+### Features
+- `wechat-article-scraping` (new): fetch a `mp.weixin.qq.com` article and convert it to Markdown / text / JSON with images downloaded locally. Vendored from [2217173240/wechat-article-scraping-skill](https://github.com/2217173240/wechat-article-scraping-skill) (MIT) — single file, zero runtime dependencies, no browser, one HTTP fetch. Adds `--source-dir` / `--name` flat output (`source-<name>.md` + `source-<name>-images/`), a one-line JSON summary on stdout for stable agent parsing, and offline unit tests
+- `xhs-images-lite`: read WeChat article links natively. New Step 1.0 resolves the `wechat-article-scraping` script and runs one command to fetch the body and images into `source-wechat.md` / `source-wechat-images/`, feeding the article images into visual-reference analysis. Writing ad-hoc scraping code (Python or otherwise) for WeChat links is now explicitly disallowed
+
 ## 2.5.2 - 2026-06-18
 
 ### Fixes

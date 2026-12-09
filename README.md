@@ -980,6 +980,34 @@ Download YouTube video transcripts/subtitles and cover images. Supports multiple
 | `--list` | List available transcripts | |
 | `--refresh` | Force re-fetch, ignore cache | |
 
+#### wechat-article-scraping
+
+Fetch a WeChat official-account article (`mp.weixin.qq.com`) and convert it to Markdown, plain text, or JSON, with images downloaded locally. Single file, zero runtime dependencies, no browser — one HTTP fetch is enough because the article body is server-rendered.
+
+```bash
+# Print to terminal
+/wechat-article-scraping "https://mp.weixin.qq.com/s/xxxx" --stdout
+
+# Archive to a directory (one subdirectory per article title)
+/wechat-article-scraping "https://mp.weixin.qq.com/s/xxxx" -o ./articles --format all --images
+
+# Feed downstream skills: source-wechat.md + source-wechat-images/
+/wechat-article-scraping "https://mp.weixin.qq.com/s/xxxx" --source-dir image-cards/my-topic --name wechat --images
+```
+
+Vendored from [2217173240/wechat-article-scraping-skill](https://github.com/2217173240/wechat-article-scraping-skill) (MIT).
+
+**Options**:
+| Option | Description | Default |
+|--------|-------------|---------|
+| `<url...>` | One or more article links | Required |
+| `-o, --outdir <dir>` | Output root, one subdirectory per title | `./articles` |
+| `-f, --format <fmt>` | `md`, `txt`, `json`, `all` | `md` |
+| `--images` | Download body images and link them locally | off |
+| `--source-dir <dir>` | Flat output as `source-<name>.*` | |
+| `--name <slug>` | File name used with `--source-dir` | `wechat` |
+| `--stdout` | Print the body instead of the JSON summary | off |
+
 #### baoyu-url-to-markdown
 
 Fetch any URL via Chrome CDP and convert to clean markdown. Saves rendered HTML snapshot alongside the markdown, and automatically falls back to a legacy extractor when Defuddle fails.
